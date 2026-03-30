@@ -8,6 +8,20 @@ module.exports.isLoggedIn = (req, res, next) => {
 }
 
 
+//AUTHORIZATION FOR HOST ~
+module.exports.isHost = (req, res, next) => {
+    if (!req.isAuthenticated()) {
+        req.flash('error', 'You must be logged in first!');
+        return res.redirect('/login');
+    }
+    if (!req.user.isHost) {
+        req.flash('error', 'You must be a host to add listings!');
+        return res.redirect('/become-host-page');
+    }
+    next();
+};
+
+
 //POST LOGIN PAGE +
 module.exports.saveRedirectUrl = (req, res, next) => {
     if(req.session.redirectUrl){

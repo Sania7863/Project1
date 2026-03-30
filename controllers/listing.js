@@ -78,10 +78,15 @@ module.exports.createListing = async (req, res) => {
     }
 
     let { lat, lon} = data[0];
-    let { path : url, filename } = req.file;
 
     const newListing = new Listing(req.body.listing);
-    newListing.image = {url, filename}
+    
+    // Handle image upload if file is provided
+    if(typeof req.file !== 'undefined'){
+        let { path : url, filename } = req.file;
+        newListing.image = {url, filename}
+    }
+    
     newListing.owner = req.user._id;
     newListing.geometry = {
         type : 'Point',

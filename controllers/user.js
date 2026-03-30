@@ -43,6 +43,25 @@ module.exports.loginUser = async (req, res) => {
     }
 
 
+//GET BECOME HOST PAGE ~
+module.exports.renderBecomeHostPage = (req, res) => {
+    res.render('./users/becomehost.ejs');
+}
+
+
+//BECOME HOST ROUTE ~
+module.exports.becomeHost = async (req, res, next) => {
+    try {
+        let user = await User.findByIdAndUpdate(req.user._id, { isHost: true }, { new: true });
+        req.flash('success', 'You are now a host! You can add listings.');
+        res.redirect('/listings/new');
+    } catch (err) {
+        req.flash('error', 'Error becoming a host. Please try again.');
+        res.redirect('/listings');
+    }
+}
+
+
 //LOGGED OUT ROUTE ~
 module.exports.logoutUser = (req, res, next) => {
     req.logout((err) => {

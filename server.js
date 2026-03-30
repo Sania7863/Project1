@@ -1,7 +1,8 @@
-//REQUIRE DOTENV ^
-if(process.env.NODE_ENV != 'production'){
-    require('dotenv').config();
-}
+// Load environment variables from .env in all non-containerized runs
+require('dotenv').config();
+
+// Debug: show whether expected Mongo env vars are present (won't print values)
+console.log('DEBUG ENV - HAS_ATLASDB_URL:', !!process.env.ATLASDB_URL, 'HAS_MONGO_URI:', !!process.env.MONGO_URI, 'HAS_MONGO_URL:', !!process.env.MONGO_URL);
 
 
 //APP & PORT SETUP
@@ -12,11 +13,26 @@ const PORT =process.env.PORT || 8080;
 
 // MONGOOSE SETUP ;
 const mongoose = require('mongoose');
-const MONGO_ATLAS_URL = process.env.ATLASDB_URL;  
+const MONGO_ATLAS_URL = process.env.ATLASDB_URL || process.env.MONGO_URI || process.env.MONGO_URL;
+
+if (!MONGO_ATLAS_URL) {
+    console.error('FATAL: No MongoDB connection string found. Set ATLASDB_URL or MONGO_URI in .env');
+    process.exit(1);
+}
+
+mongoose.connection.on('connected', () => {
+    console.log('MONGOOSE: connected to database');
+});
+mongoose.connection.on('error', (err) => {
+    console.error('MONGOOSE: connection error', err);
+});
+mongoose.connection.on('disconnected', () => {
+    console.log('MONGOOSE: disconnected from database');
+});
 
 main()
-    .then(() => console.log(`CONNECTION SUCCESSFULL WITH MONGODB-ATLAS `))
-    .catch((err) => console.log("CONNECTION FAILED - ERROR :", err));
+    .then(() => console.log('CONNECTION SUCCESSFUL WITH MONGODB-ATLAS'))
+    .catch((err) => console.log('CONNECTION FAILED - ERROR :', err));
 
 async function main() {
     await mongoose.connect(MONGO_ATLAS_URL);
@@ -37,8 +53,6 @@ app.use(methodOverride('_method'));
 
 
 //REQUIRED LISITING, REVIEWS & USER MODEL : 
-const Listing = require('./models/listing.js');
-const Review = require('./models/reviews.js');
 const User = require('./models/user.js');
 
 
@@ -72,8 +86,8 @@ const sessionOptions = {
     saveUninitialized : true,
     cookie : {
         httpOnly : true,
-        secure : true,
-        sameSite: "none",
+        secure : process.env.NODE_ENV === 'production',
+        sameSite: process.env.NODE_ENV === 'production' ? "none" : "lax",
         expires : Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge : 7 * 24 * 60 * 60 * 1000,  
     },  
@@ -112,11 +126,6 @@ const userRouter = require('./routes/user.js');
 
 //REQUIRE FILES FOR CUSTOM ERRORS
 const ExpressError = require('./utils/ExpressError.js');
-const asyncWrap = require('./utils/asyncWrap.js');
-
-
-//LISTING & REVIEW VALIDATE MIDDLEWARE - server side err handling
-const {listingSchema, reviewSchema} = require('./schema.js');
 
 
 //EJS SETUP :
@@ -132,7 +141,7 @@ app.use(express.json());
 
 
 // ROOT ROUTE ~
-app.get('/', (req, res) => {
+app.get('/', (_req, res) => {
     res.redirect('/listings')
 });
 
@@ -150,7 +159,7 @@ app.use('/', userRouter);
 
 
 // 404 - Not Found (MIDDLEWARE)
-app.use((req, res, next) => {
+app.use((_req, _res, next) => {
     next(new ExpressError(404, 
         'Page Not Found'
     ));
@@ -158,8 +167,8 @@ app.use((req, res, next) => {
 
 
 //ERROR HANDLING MIDDLEWARE
-app.use((err, req, res, next) => {
-    let {status=500, message="500 - Oops!Something Went Wrong."} = err;
+app.use((err, _req, res, _next) => {
+    let {status=500} = err;
     console.log(status, err);
     res.status(status).render('./listings/error.ejs', {err});
 });

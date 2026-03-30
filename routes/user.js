@@ -41,6 +41,14 @@ router
     );
 
 
+//BECOME HOST PAGE ROUTE ~
+router.get('/become-host-page', isLoggedIn, userController.renderBecomeHostPage);
+
+
+//BECOME HOST ROUTE ~
+router.post('/become-host', isLoggedIn, asyncWrap(userController.becomeHost));
+
+
 //LOGGED OUT ROUTE ~
 router.get('/logout',isLoggedIn, userController.logoutUser);
 

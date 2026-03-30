@@ -10,7 +10,7 @@ const upload = multer({ storage });
 
 
 //REQUIRE ISAUTHENTICATE & ISAUTHORIZED & VALIDATELISTING ^
-const {isLoggedIn, isOwner, validateListing} = require('../middleware.js');
+const {isLoggedIn, isOwner, validateListing, isHost} = require('../middleware.js');
 
 //REQUIRE FILES FOR CUSTOM ERRORS ^
 const ExpressError = require('../utils/ExpressError.js');
@@ -38,14 +38,15 @@ router
     .route('/')
     .get(asyncWrap(listingController.getAllListings))
     .post(
-        isLoggedIn, 
+        isLoggedIn,
+        isHost,
         validateListing, 
         upload.single('listing[image]'),  
         asyncWrap(listingController.createListing));
     
 
 
-//GET NEW ROUTE ~
+//GET NEW ROUTE ~isHost, 
 router.get('/new', isLoggedIn, listingController.renderNewForm);
 
 

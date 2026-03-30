@@ -1,0 +1,40 @@
+<% layout('/layouts/boilerplate') %>
+
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-10 col-lg-6">
+                <div class="card shadow-lg">
+                    <div class="card-body text-center p-5">
+                        <h2 class="card-title mb-4 red-text">Ready to Become a Host?</h2>
+                        
+                        <p class="card-text mb-4">
+                            Unlock your earning potential by sharing your space with travelers around the world. 
+                            As a host, you can create listings and start accepting guests.
+                        </p>
+
+                        <div class="mb-4">
+                            <h5 class="card-subtitle mb-3">Benefits of Hosting:</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Earn extra income</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Meet interesting people</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Share your space</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Full control over your listings</li>
+                            </ul>
+                        </div>
+
+                        <form action="/become-host" method="POST">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                                <i class="bi bi-star-fill"></i> Become a Host Now
+                            </button>
+                        </form>
+
+                        <p class="text-muted small">
+                            By clicking "Become a Host", you agree to comply with our terms and conditions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
