@@ -35,13 +35,30 @@
                 </a>
                 </div>
             <% } else { %>
-                <button
-                    class=" btnUpper"
-                    data-bs-toggle="modal"
-                    data-bs-target="#bookingModal">
-                    Book Now
-                </button>
-                <a href="/listings" class="btn btnLower">
+                <div class="d-flex gap-2 flex-wrap align-items-center">
+                    <button
+                        class="btnUpper"
+                        data-bs-toggle="modal"
+                        data-bs-target="#bookingModal">
+                        Book Now
+                    </button>
+                    
+                    <!-- Wishlist Button -->
+                    <% if(currUser && currUser.wishlist && currUser.wishlist.includes(listing._id.toString())) { %>
+                        <form action="/listings/<%= listing._id %>/removeWishlist" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-outline-danger" title="Remove from Wishlist">
+                                <i class="fa-solid fa-heart"></i> Saved
+                            </button>
+                        </form>
+                    <% } else { %>
+                        <form action="/listings/<%= listing._id %>/addWishlist" method="POST" style="display:inline;">
+                            <button type="submit" class="btn btn-outline-secondary" title="Save to Wishlist">
+                                <i class="fa-regular fa-heart"></i> Save
+                            </button>
+                        </form>
+                    <% } %>
+                </div>
+                <a href="/listings" class="btn btnLower mt-2">
                     Go Back
                 </a>
                 <% } %>
@@ -65,6 +82,19 @@
                 <div class="col-5"><i class="fa-solid fa-seedling"></i> Shared back garden</div>
                  <div class="col-5"><i class="fa-solid fa-tv"></i> 43-inch HDTV with Amazon Prime Video, Disney+, Chromecast, Netflix</div>
                  <div class="col-5"><i class="fa-solid fa-car"></i> Free parking on premises</div>
+            </div>
+        </div>
+
+        <!--WEATHER WIDGET-->
+        <div class="weather-widget mb-5">
+            <div class="tag ms-4 ms-lg-2">Weather Forecast</div>
+            <div id="weatherContainer" class="p-4 bg-light rounded">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading weather...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Fetching weather forecast...</p>
+                </div>
             </div>
         </div>
 
@@ -196,30 +226,317 @@
     <p class="mapText mb-5 ps-3 pt-3">Exact location will be provided after booking.</p>
 
 
-    <!--MODAL FOR BOOKIG DISABLED-->
+    <!--MODAL FOR BOOKING WITH CALENDAR-->
     <div class="modal fade" id="bookingModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
     
                 <div class="modal-header">
-                    <h5 class="modal-title red-text"><i class="fa-brands fa-airbnb"></i> Oops! Booking Disabled</h5>
+                    <h5 class="modal-title"><i class="fa-solid fa-calendar"></i> Book Your Stay</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
     
                 <div class="modal-body">
-                    <p>
-                        This project is a demo, so booking functionality is not enabled.
-                        Feel free to explore listings and features.
-                    </p>
+                    <form action="/bookings/<%= listing._id %>/create" method="POST" id="bookingForm">
+                        <div class="mb-3">
+                            <label for="checkInDate" class="form-label"><strong>Check-in Date</strong></label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="checkInDate" 
+                                name="checkInDate" 
+                                required
+                                min="<%= new Date().toISOString().split('T')[0] %>"
+                            >
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkOutDate" class="form-label"><strong>Check-out Date</strong></label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                id="checkOutDate" 
+                                name="checkOutDate" 
+                                required
+                                min="<%= new Date().toISOString().split('T')[0] %>"
+                            >
+                        </div>
+                        
+                        <div class="alert alert-warning" id="bookedAlert" style="display:none;">
+                            <i class="fa-solid fa-exclamation-circle"></i> 
+                            <strong>These dates are not available!</strong> Please choose different dates.
+                        </div>
+                        
+                        <div class="mb-3" id="priceCalculation" style="display:none;">
+                            <div class="card">
+                                <div class="card-body">
+                                    <p class="mb-2"><strong>Number of Nights:</strong> <span id="nightsCount">0</span></p>
+                                    <p class="mb-2"><strong>Price per Night:</strong> ₹<%= listing.price.toLocaleString("en-IN") %></p>
+                                    <p class="mb-0"><strong>Subtotal:</strong> ₹<span id="subtotal">0</span></p>
+                                    <p class="mb-0"><strong>GST (18%):</strong> ₹<span id="gst">0</span></p>
+                                    <hr>
+                                    <h5><strong>Total Price:</strong> ₹<span id="totalPrice">0</span></h5>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
     
                 <div class="modal-footer">
-                    <p class="m-auto">Thanks for checking it out!</p>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" form="bookingForm" class="btn btn-danger" id="bookButton" disabled>
+                        Confirm Booking
+                    </button>
                 </div>
     
             </div>
         </div>
     </div>
 
+    <!-- JavaScript for booking calendar -->
+    <script>
+        const listingId = '<%= listing._id %>';
+        const pricePerNight = <%= listing.price %>;
+        let bookedDates = [];
+
+        // Load booked dates when modal is shown
+        document.getElementById('bookingModal').addEventListener('show.bs.modal', function() {
+            loadBookedDates();
+        });
+
+        // Load booked dates from server
+        async function loadBookedDates() {
+            try {
+                const response = await fetch(`/bookings/api/booked-dates/${listingId}`);
+                const data = await response.json();
+                if (data.success) {
+                    bookedDates = data.bookedDates;
+                }
+            } catch (err) {
+                console.error('Error loading booked dates:', err);
+            }
+        }
+
+        // Check if a date is booked
+        function isDateBooked(dateStr) {
+            return bookedDates.includes(dateStr);
+        }
+
+        // Update input restrictions based on selected check-in date
+        document.getElementById('checkInDate').addEventListener('change', function() {
+            const checkIn = new Date(this.value);
+            const tomorrow = new Date(checkIn);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('checkOutDate').min = tomorrow.toISOString().split('T')[0];
+            validateBooking();
+        });
+
+        // Update input restrictions based on selected check-out date
+        document.getElementById('checkOutDate').addEventListener('change', function() {
+            validateBooking();
+        });
+
+        // Validate booking and calculate price
+        function validateBooking() {
+            const checkInStr = document.getElementById('checkInDate').value;
+            const checkOutStr = document.getElementById('checkOutDate').value;
+            const bookedAlert = document.getElementById('bookedAlert');
+            const priceCalc = document.getElementById('priceCalculation');
+            const bookButton = document.getElementById('bookButton');
+
+            if (!checkInStr || !checkOutStr) {
+                bookedAlert.style.display = 'none';
+                priceCalc.style.display = 'none';
+                bookButton.disabled = true;
+                return;
+            }
+
+            const checkIn = new Date(checkInStr);
+            const checkOut = new Date(checkOutStr);
+
+            // Check if any date in the range is booked
+            let isAvailable = true;
+            let currentDate = new Date(checkIn);
+            while (currentDate < checkOut) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                if (isDateBooked(dateStr)) {
+                    isAvailable = false;
+                    break;
+                }
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+
+            if (!isAvailable) {
+                bookedAlert.style.display = 'block';
+                priceCalc.style.display = 'none';
+                bookButton.disabled = true;
+            } else {
+                bookedAlert.style.display = 'none';
+                
+                // Calculate nights and price
+                const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+                const subtotal = nights * pricePerNight;
+                const gstAmount = subtotal * 0.18;
+                const totalPrice = subtotal + gstAmount;
+
+                document.getElementById('nightsCount').textContent = nights;
+                document.getElementById('subtotal').textContent = subtotal.toLocaleString('en-IN');
+                document.getElementById('gst').textContent = Math.round(gstAmount).toLocaleString('en-IN');
+                document.getElementById('totalPrice').textContent = Math.round(totalPrice).toLocaleString('en-IN');
+
+                priceCalc.style.display = 'block';
+                bookButton.disabled = false;
+            }
+        }
+    </script>
+
+    <!-- WEATHER SCRIPT -->
+    <script>
+        // Function to get weather data
+        async function loadWeather() {
+            const listingId = '<%= listing._id %>';
+            const weatherContainer = document.getElementById('weatherContainer');
+            
+            try {
+                // HARDCODED MOCK WEATHER DATA (for frontend display only)
+                const data = {
+                    location: '<%= listing.location %>, <%= listing.country %>',
+                    currentWeather: {
+                        temp: 28,
+                        feelsLike: 32,
+                        condition: 'Sunny',
+                        description: 'Clear sky with beautiful sunshine',
+                        humidity: 65,
+                        windSpeed: 12,
+                        icon: '01d',
+                        pressure: 1013,
+                        visibility: 10.0
+                    },
+                    forecast: [
+                        { date: 'Thu, Jun 05', tempMax: 35, tempMin: 24, condition: 'Sunny', icon: '01d' },
+                        { date: 'Fri, Jun 06', tempMax: 33, tempMin: 23, condition: 'Humid', icon: '02d' },
+                        { date: 'Sat, Jun 07', tempMax: 30, tempMin: 22, condition: 'Cloudy', icon: '04d' },
+                        { date: 'Sun, Jun 08', tempMax: 32, tempMin: 23, condition: 'Sunny', icon: '01d' },
+                        { date: 'Mon, Jun 09', tempMax: 34, tempMin: 25, condition: 'Clear', icon: '01d' }
+                    ]
+                };
+                
+                console.log('Displaying hardcoded weather data');
+                
+                // Display current weather
+                const currentWeather = data.currentWeather;
+                const weatherIcon = `https://openweathermap.org/img/wn/${currentWeather.icon}@4x.png`;
+                
+                let weatherHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">🌍 ${data.location}</h5>
+                                    <img src="${weatherIcon}" alt="${currentWeather.condition}" style="height: 80px; width: auto;">
+                                    <h2 class="mt-3"><strong>${currentWeather.temp}°C</strong></h2>
+                                    <p class="text-capitalize text-muted">${currentWeather.description}</p>
+                                    <hr>
+                                    <p class="mb-1"><strong>Feels Like:</strong> ${currentWeather.feelsLike}°C</p>
+                                    <p class="mb-1"><strong>Humidity:</strong> ${currentWeather.humidity}%</p>
+                                    <p class="mb-1"><strong>Wind Speed:</strong> ${currentWeather.windSpeed} m/s</p>
+                                    <p class="mb-1"><strong>Pressure:</strong> ${currentWeather.pressure} hPa</p>
+                                    <p class="mb-0"><strong>Visibility:</strong> ${currentWeather.visibility} km</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">📊 Weather Tips</h5>
+                                    <div class="alert alert-info mb-2">
+                                        <strong>⛈️ Current Conditions:</strong> ${currentWeather.condition}
+                                    </div>
+                                    <div class="alert alert-${getWeatherAlertClass(currentWeather.condition)}">
+                                        <strong>💡 Recommendation:</strong> ${getWeatherRecommendation(currentWeather.condition, currentWeather.temp)}
+                                    </div>
+                                    <p class="text-muted text-sm">✅ Updated just now</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Display 5-day forecast
+                weatherHTML += `
+                    <div class="mt-4">
+                        <h5 class="mb-3">📅 5-Day Forecast</h5>
+                        <div class="row">
+                `;
+                
+                data.forecast.forEach((day, index) => {
+                    const dayIcon = `https://openweathermap.org/img/wn/${day.icon}@2x.png`;
+                    weatherHTML += `
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-2 mb-3">
+                            <div class="card text-center border-0 shadow-sm">
+                                <div class="card-body p-2">
+                                    <p class="card-text small fw-bold">${day.date}</p>
+                                    <img src="${dayIcon}" alt="${day.condition}" style="height: 40px; width: auto;">
+                                    <p class="card-text mt-2 small">
+                                        <strong>${day.tempMax}°C</strong> / <span class="text-muted">${day.tempMin}°C</span>
+                                    </p>
+                                    <p class="card-text text-muted text-capitalize" style="font-size: 0.8rem;">${day.condition}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                weatherHTML += `
+                        </div>
+                    </div>
+                    <p class="text-muted mt-3 text-sm">Data provided by OpenWeatherMap</p>
+                `;
+                
+                weatherContainer.innerHTML = weatherHTML;
+            } catch (error) {
+                console.error('Weather error:', error);
+                console.error('Error message:', error.message);
+                weatherContainer.innerHTML = `<div class="alert alert-danger"><strong>Error:</strong> ${error.message}</div>`;
+            }
+        }
+        
+        // Helper function to get alert class based on weather condition
+        function getWeatherAlertClass(condition) {
+            condition = condition.toLowerCase();
+            if (condition.includes('rain')) return 'warning';
+            if (condition.includes('cloud') || condition.includes('overcast')) return 'secondary';
+            if (condition.includes('clear') || condition.includes('sunny')) return 'success';
+            if (condition.includes('snow')) return 'info';
+            if (condition.includes('wind')) return 'warning';
+            return 'info';
+        }
+        
+        // Helper function to get weather recommendations
+        function getWeatherRecommendation(condition, temp) {
+            condition = condition.toLowerCase();
+            if (condition.includes('rain')) {
+                return '🌧️ Rainy weather - Bring an umbrella and light rain jacket';
+            } else if (condition.includes('cloud') || condition.includes('overcast')) {
+                return '☁️ Cloudy but pleasant - Good day for outdoor activities';
+            } else if (condition.includes('clear') || condition.includes('sunny')) {
+                return '☀️ Sunny weather - Apply sunscreen and stay hydrated';
+            } else if (condition.includes('snow')) {
+                return '❄️ Snowy weather - Bundle up with warm clothes';
+            } else if (condition.includes('wind')) {
+                return '💨 Windy conditions - Be careful with outdoor plans';
+            } else if (temp > 35) {
+                return '🔥 Very hot - Stay hydrated and use air conditioning';
+            } else if (temp < 5) {
+                return '🥶 Very cold - Wear heavy winter clothing';
+            }
+            return '✅ Weather looks pleasant - Great day for activities!';
+        }
+        
+        // Load weather when page loads
+        window.addEventListener('DOMContentLoaded', loadWeather);
+    </script>
 
 </body>

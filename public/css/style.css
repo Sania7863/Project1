@@ -148,6 +148,75 @@ body {
 
 }
 
+/* WEATHER WIDGET STYLING */
+.weather-widget {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.weather-widget .tag {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 15px;
+}
+
+#weatherContainer {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-radius: 8px;
+}
+
+.weather-widget .card {
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 8px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.weather-widget .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.weather-widget .card-title {
+  color: #333;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.weather-widget .card-body {
+  padding: 20px;
+}
+
+.weather-widget h2 {
+  color: #667eea;
+  margin: 10px 0;
+}
+
+.weather-widget .spinner-border {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive adjustments for weather widget */
+@media (max-width: 768px) {
+  .weather-widget {
+    padding: 15px;
+  }
+  
+  .weather-widget .card {
+    margin: 10px 0 !important;
+  }
+}
+
 .red-text {
   color: #fe424d;
   font-weight: 500;

@@ -1,0 +1,63 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container mt-5">
+    <!-- Header -->
+    <div class="mb-5">
+        <h1 class="display-5 fw-bold">🔥 Popular Bookings</h1>
+        <p class="lead text-muted">Most booked listings - Book your favorite stay today!</p>
+    </div>
+
+    <!-- Popular Listings Grid -->
+    <% if (popularListings.length > 0) { %>
+        <div class="row">
+            <% popularListings.forEach(listing => { %>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <!-- Image -->
+                        <img src="<%= listing.image.url %>" 
+                             class="card-img-top" 
+                             alt="<%= listing.title %>" 
+                             style="height: 250px; object-fit: cover;">
+                        
+                        <!-- Badge showing booking count -->
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-danger">
+                                📅 <%= listing.bookingCount %> bookings
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="card-body">
+                            <h5 class="card-title"><%= listing.title %></h5>
+                            <p class="card-text text-muted">
+                                📍 <%= listing.location %>, <%= listing.country %>
+                            </p>
+                            <p class="card-text">
+                                <strong>₹<%= listing.price %> per night</strong>
+                            </p>
+                        </div>
+
+                        <!-- Card Footer (Button) -->
+                        <div class="card-footer bg-white border-top-0">
+                            <a href="/listings/<%= listing._id %>" 
+                               class="btn btn-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <!-- No listings found -->
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">No popular listings yet!</h4>
+            <p>Check back soon as more people book their favorite stays.</p>
+        </div>
+    <% } %>
+
+    <!-- Back to Listings Button -->
+    <div class="mt-4 mb-4">
+        <a href="/listings" class="btn btn-outline-secondary">← Back to All Listings</a>
+    </div>
+</div>

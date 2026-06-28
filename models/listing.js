@@ -1,12 +1,11 @@
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
-
 //REQUIRE REFERENCE MODEL ^ 
 const Review = require('./reviews.js');
 const User = require('./user.js');
 
-//LISIING SCHEMA :
+//LISTING SCHEMA :
 const listingSchema = new Schema({
     title : {
         type : String,
@@ -24,10 +23,9 @@ const listingSchema = new Schema({
         url : {
             type : String,
             default : 'https://images.unsplash.com/photo-1762338693540-9011e09846de?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-            set : 
-            (v) => v === "" 
-            ? "https://images.unsplash.com/photo-1762338693540-9011e09846de?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" 
-            : v,
+            set : (v) => v === "" 
+                ? "https://images.unsplash.com/photo-1762338693540-9011e09846de?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" 
+                : v,
         },
     }, 
     price : {
@@ -52,6 +50,7 @@ const listingSchema = new Schema({
     owner : {
         type : Schema.Types.ObjectId,
         ref : 'User',
+        required : true,
     },
     geometry: {
         type: {
@@ -60,7 +59,7 @@ const listingSchema = new Schema({
             required: true
         },
         coordinates: {
-            type: [Number], // [lng, lat]
+            type: [Number],
             required: true
         }
     },
@@ -85,21 +84,26 @@ const listingSchema = new Schema({
         ],
         required: true
     },
-
+    bookings : [
+        {
+            type : Schema.Types.ObjectId,
+            ref : 'Booking',
+        }
+    ],
 }, { timestamps: true });
 
-
-//POST - MIDDLEWARE
+//POST - MIDDLEWARE (Delete associated reviews and bookings)
 listingSchema.post('findOneAndDelete', async(deletedListing) => {
-    if(deletedListing){
-        await Review.deleteMany({ _id : {$in :  deletedListing.reviews}}); 
+    if(deletedListing) {
+        const Review = require('./reviews.js');
+        const Booking = require('./booking.js');
+        await Review.deleteMany({ _id : { $in : deletedListing.reviews } }); 
+        await Booking.deleteMany({ _id : { $in : deletedListing.bookings } });
     }
 });
-
 
 //LISTING MODEL :
 const Listing = mongoose.model('Listing', listingSchema);
 
-
-//EXPORT LISITNG MODEL :
+//EXPORT LISTING MODEL :
 module.exports = Listing;

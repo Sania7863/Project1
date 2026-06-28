@@ -1,0 +1,53 @@
+<% layout('/layouts/boilerplate') %>
+
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4">❤️ My Wishlist</h1>
+
+        <% if(wishlist && wishlist.length > 0) { %>
+            <div class="row">
+                <% wishlist.forEach((listing) => { %>
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.title %>" style="height: 200px; object-fit: cover;">
+                            <div class="card-body">
+                                <h5 class="card-title"><%= listing.title %></h5>
+                                <p class="card-text text-muted">
+                                    <i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %>
+                                </p>
+                                <p class="card-text">
+                                    <strong>₹<%= listing.price.toLocaleString("en-IN") %>/night</strong>
+                                    <br>
+                                    <small class="text-muted">Total: ₹<%= (listing.price * 1.18).toFixed(0) %> (incl. 18% GST)</small>
+                                </p>
+                            </div>
+                            <div class="card-footer bg-white border-top">
+                                <div class="d-flex gap-2">
+                                    <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-primary flex-grow-1">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+                                    <form action="/listings/<%= listing._id %>/removeWishlist" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger flex-grow-1">
+                                            <i class="fa-solid fa-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } else { %>
+            <div class="alert alert-info">
+                <i class="fa-regular fa-heart"></i> Your wishlist is empty. 
+                <a href="/listings" class="alert-link">Browse listings</a> to add some!
+            </div>
+        <% } %>
+
+        <div class="mt-4">
+            <a href="/listings" class="btn btn-secondary">
+                <i class="fa-solid fa-arrow-left"></i> Back to Listings
+            </a>
+        </div>
+    </div>
+</body>

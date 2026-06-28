@@ -27,7 +27,7 @@ const initdb = async () => {
                 `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`,
                 {
                     headers: {
-                        "User-Agent": "airbnb-clone/1.0 (learning project)",
+                        "User-Agent": "nestify/1.0 (learning project)",
                     },
                 }
             );

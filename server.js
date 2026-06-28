@@ -4,6 +4,14 @@ require('dotenv').config();
 // Debug: show whether expected Mongo env vars are present (won't print values)
 console.log('DEBUG ENV - HAS_ATLASDB_URL:', !!process.env.ATLASDB_URL, 'HAS_MONGO_URI:', !!process.env.MONGO_URI, 'HAS_MONGO_URL:', !!process.env.MONGO_URL);
 
+// Debug: Check weather API key
+console.log('DEBUG ENV - HAS_OPENWEATHER_API_KEY:', !!process.env.OPENWEATHER_API_KEY);
+if (process.env.OPENWEATHER_API_KEY) {
+    console.log('DEBUG ENV - OPENWEATHER_API_KEY LENGTH:', process.env.OPENWEATHER_API_KEY.length);
+} else {
+    console.warn('WARNING: OPENWEATHER_API_KEY not found in environment variables');
+}
+
 
 //APP & PORT SETUP
 const express = require('express');
@@ -122,6 +130,8 @@ app.use((req, res, next) => {
 const listingsRouter = require('./routes/listing.js');
 const reviewRouter = require('./routes/review.js');
 const userRouter = require('./routes/user.js');
+const bookingRouter = require('./routes/booking.js');
+const chatbotRouter = require('./routes/chatbot.js');
 
 
 //REQUIRE FILES FOR CUSTOM ERRORS
@@ -152,6 +162,14 @@ app.use('/listings', listingsRouter);
 
 //REVIEWS ROUTER ~
 app.use('/listings/:id/reviews', reviewRouter);
+
+
+//BOOKING ROUTER ~
+app.use('/bookings', bookingRouter);
+
+
+//CHATBOT ROUTER ~
+app.use('/chatbot', chatbotRouter);
 
 
 //USER ROUTER ~

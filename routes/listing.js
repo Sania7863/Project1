@@ -32,6 +32,8 @@ router.get('/terms&conditions', listingController.tAndC);
 //GET PRIVACY, TERMS AND COMPANY DETAILS ROUTE ~
 router.get('/companydetails', listingController.comapnyDetails);
 
+//GET POPULAR LISTINGS ROUTE ~
+router.get('/popular', asyncWrap(listingController.getPopularListings));
 
 // '/listings' ROUTE ~ index & post 
 router
@@ -64,6 +66,22 @@ router
 
 //GET UPDATE ROUTE ~
 router.get('/:id/edit', isLoggedIn, isOwner, asyncWrap(listingController.renderEditForm));
+
+
+//GET WEATHER ROUTE ~
+router.get('/:id/weather', asyncWrap(listingController.getWeather));
+
+
+//ADD TO WISHLIST ROUTE ~
+router.post('/:id/addWishlist', isLoggedIn, asyncWrap(listingController.addToWishlist));
+
+
+//REMOVE FROM WISHLIST ROUTE ~
+router.post('/:id/removeWishlist', isLoggedIn, asyncWrap(listingController.removeFromWishlist));
+
+
+//GET WISHLIST ROUTE ~
+router.get('/wishlist/view', isLoggedIn, asyncWrap(listingController.getWishlist));
 
 
 //EXPORT ALL ROUTER TO SERVER.JS

@@ -1,6 +1,6 @@
-# 🏡 Airbnb Clone – Full Stack Project
+# 🏡 Nestify – Full Stack Project
 
-A full-stack Airbnb-style web application built to understand and implement real-world web development concepts using **Node.js, Express, MongoDB Atlas, and EJS**.
+A full-stack Nestify web application built to understand and implement real-world web development concepts using **Node.js, Express, MongoDB Atlas, and EJS**.
 
 This project focuses on authentication, CRUD operations, reviews, maps integration, image uploads, and responsive UI — following the **MVC architecture**.
 
@@ -8,8 +8,6 @@ This project focuses on authentication, CRUD operations, reviews, maps integrati
 ---
 
 
-## 🚀 Live Demo
-👉 https://airbnb-clone-production-e2fd.up.railway.app/
 
 
 ---

@@ -1,0 +1,288 @@
+<% layout('/layouts/boilerplate') %>
+
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-lg h-100">
+                    <!-- Chat Header -->
+                    <div class="card-header bg-danger text-white p-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0"><i class="fa-solid fa-robot"></i> Travel Assistant</h5>
+                                <small>Ask me anything about travel & destinations!</small>
+                            </div>
+                            <a href="/listings" class="btn btn-light btn-sm">Back to Listings</a>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div class="card-body" id="chatBox" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                        <!-- Welcome Message -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-start">
+                                <div class="chat-message bot-message" style="max-width: 70%; background-color: #e9ecef; padding: 12px 15px; border-radius: 15px;">
+                                    <p class="mb-0"><strong>🤖 Chatbot:</strong></p>
+                                    <p class="mb-0" style="margin-top: 5px;">
+                                        Hello! 👋 I'm your Travel Assistant. I can help you with travel recommendations, best places to visit, hotel suggestions, travel tips, and much more. What would you like to know?
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Area -->
+                    <div class="card-footer bg-white border-top">
+                        <form id="chatForm" class="d-flex gap-2">
+                            <input 
+                                type="text" 
+                                id="userInput" 
+                                class="form-control rounded-pill" 
+                                placeholder="Ask me about travel, destinations, hotels..."
+                                autocomplete="off"
+                                required
+                            >
+                            <button type="submit" class="btn btn-danger rounded-pill px-4">
+                                <i class="fa-solid fa-paper-plane"></i> Send
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Quick Suggestions -->
+                <div class="mt-4">
+                    <h6 class="text-muted mb-3">💡 Try asking me:</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-danger btn-sm suggestion-btn">Best beach destinations</button>
+                        <button class="btn btn-outline-danger btn-sm suggestion-btn">Budget hotels in India</button>
+                        <button class="btn btn-outline-danger btn-sm suggestion-btn">Summer travel tips</button>
+                        <button class="btn btn-outline-danger btn-sm suggestion-btn">Mountain trek locations</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        #chatBox {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .chat-message {
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        .user-message {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .user-message .message-text {
+            background-color: #ff385c;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+
+        .bot-message {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .bot-message .message-text {
+            background-color: #e9ecef;
+            color: #333;
+            padding: 12px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 15px;
+            background-color: #e9ecef;
+            border-radius: 15px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #999;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% {
+                opacity: 0.5;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .suggestion-btn {
+            font-size: 0.85rem;
+        }
+
+        .suggestion-btn:hover {
+            background-color: #ff385c;
+            color: white !important;
+        }
+    </style>
+
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const chatBox = document.getElementById('chatBox');
+
+        // Handle form submission
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'mb-3 d-flex justify-content-end';
+            userMessageDiv.innerHTML = `
+                <div class="chat-message" style="max-width: 70%; background-color: #ff385c; color: white; padding: 12px 15px; border-radius: 15px;">
+                    <p class="mb-0"><strong>You:</strong></p>
+                    <p class="mb-0" style="margin-top: 5px;">${escapeHtml(message)}</p>
+                </div>
+            `;
+            chatBox.appendChild(userMessageDiv);
+
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'mb-3 d-flex justify-content-start';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <p class="mb-0" style="margin-right: 8px;"><strong>🤖 Chatbot:</strong></p>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatBox.appendChild(typingDiv);
+
+            // Scroll to bottom
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Clear input
+            userInput.value = '';
+
+            try {
+                // Send message to backend
+                const response = await fetch('/chatbot/api/send-message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+
+                // Remove typing indicator
+                document.getElementById('typingIndicator').remove();
+
+                if (data.success) {
+                    // Add bot response to chat
+                    const botMessageDiv = document.createElement('div');
+                    botMessageDiv.className = 'mb-3 d-flex justify-content-start';
+                    botMessageDiv.innerHTML = `
+                        <div class="chat-message" style="max-width: 70%; background-color: #e9ecef; color: #333; padding: 12px 15px; border-radius: 15px;">
+                            <p class="mb-0"><strong>🤖 Chatbot:</strong></p>
+                            <p class="mb-0" style="margin-top: 5px;">${escapeHtml(data.reply).replace(/\n/g, '<br>')}</p>
+                        </div>
+                    `;
+                    chatBox.appendChild(botMessageDiv);
+                } else {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'mb-3 d-flex justify-content-start';
+                    const errorMsg = data.error || 'Sorry, I encountered an error.';
+                    errorDiv.innerHTML = `
+                        <div class="alert alert-danger" role="alert" style="width: 100%;">
+                            <strong>⚠️ Error:</strong> ${escapeHtml(errorMsg)}
+                            <br><small class="mt-2 d-block">If the error persists, please check that:</small>
+                            <small>1. You have a valid Gemini API key in .env</small><br>
+                            <small>2. Your API key has the correct permissions</small><br>
+                            <small>3. Your internet connection is working</small>
+                        </div>
+                    `;
+                    chatBox.appendChild(errorDiv);
+                }
+
+                // Scroll to bottom
+                chatBox.scrollTop = chatBox.scrollHeight;
+                userInput.focus();
+            } catch (err) {
+                console.error('Error:', err);
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'mb-3 d-flex justify-content-start';
+                errorDiv.innerHTML = `
+                    <div class="alert alert-danger" role="alert" style="width: 100%;">
+                        <strong>⚠️ Connection Error:</strong> Failed to reach the chatbot.
+                        <br><small>Please check your internet connection and try again.</small>
+                    </div>
+                `;
+                chatBox.appendChild(errorDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+
+        // Handle suggestion buttons
+        document.querySelectorAll('.suggestion-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                userInput.value = btn.textContent;
+                chatForm.dispatchEvent(new Event('submit'));
+            });
+        });
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Focus input on load
+        userInput.focus();
+    </script>
+</body>

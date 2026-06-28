@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
   <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"><i class="fa-brands fa-airbnb"></i>airbnb</a>
+    <a class="navbar-brand" href="/listings"><i class="fa-solid fa-house"></i> nestify</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
@@ -8,6 +8,9 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
           <a class="nav-link me-2" href="/listings">Explore all stays</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link me-2" href="/listings/popular">🔥 Popular Bookings</a>
         </li>
       </ul>
       
@@ -21,6 +24,9 @@
 
       <div class="xmbox ms-auto me-5 d-flex justify-content-between align-items-center gap-5">
         <a class="nav-link" href="/listings/new">Become a Host</a>
+        <a class="nav-link" href="/chatbot" title="Travel Assistant">
+          <i class="fa-solid fa-robot"></i> <span class="d-none d-lg-inline">Chat</span>
+        </a>
 
         <div class="btn-group">
         
@@ -39,7 +45,18 @@
                 <li><a class="dropdown-item" href="/login">Already have an account</a></li>
               <% } %>
             <% if(currUser) { %>
+                <li><a class="dropdown-item" href="/bookings/mybookings">
+                  <i class="fa-solid fa-calendar"></i> My Bookings
+                </a></li>
+                <li><a class="dropdown-item" href="/listings/wishlist/view">
+                  <i class="fa-solid fa-heart"></i> My Wishlist
+                </a></li>
+                <li><hr class="dropdown-divider"></li>
+                
                 <li><a class="dropdown-item" href="/logout">Log out</a></li>
+                <li class="nav-item">
+    <a class="nav-link" href="/listings/popular">🔥 Popular Bookings</a>
+</li>
               <% } %>   
         </ul>
       </div>
